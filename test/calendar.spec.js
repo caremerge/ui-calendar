@@ -415,4 +415,125 @@ describe('uiCalendar', function () {
         }));
     });
 
+    describe('event links', function () {
+        var mounted;
+
+        function scriptUrl(token) {
+            return 'javascript:window.__eventUrlCalls.push("' + token + '")';
+        }
+
+        function mount(viewName, events) {
+            scope.events = events || [];
+            scope.eventSources = [scope.events];
+            scope.uiConfig = {
+                calendar: {
+                    defaultView: viewName,
+                    defaultDate: new Date(y, m, d),
+                    height: 700,
+                    header: false
+                }
+            };
+            element = $compile('<div ui-calendar="uiConfig.calendar" ng-model="eventSources"></div>')(scope);
+            mounted = element[0];
+            document.body.appendChild(mounted);
+            scope.$apply();
+        }
+
+        function addEvent(event) {
+            scope.events.push(event);
+            scope.$apply();
+        }
+
+        function allDayEvent(title, url) {
+            return {title: title, start: new Date(y, m, d), allDay: true, url: url};
+        }
+
+        function renderedLink(title) {
+            var link = null;
+            $(mounted).find('.fc-title').each(function () {
+                if ($(this).text().indexOf(title) !== -1) {
+                    link = $(this).closest('.fc-event')[0];
+                }
+            });
+            expect(link).not.toBeNull();
+            return link;
+        }
+
+        function expectClickDoesNotRun(title, token, done) {
+            renderedLink(title).click();
+            setTimeout(function () {
+                expect(window.__eventUrlCalls).not.toContain(token);
+                done();
+            }, 200);
+        }
+
+        beforeEach(function () {
+            window.__eventUrlCalls = [];
+        });
+
+        afterEach(function () {
+            if (mounted && mounted.parentNode) {
+                mounted.parentNode.removeChild(mounted);
+            }
+            mounted = null;
+            delete window.__eventUrlCalls;
+        });
+
+        it('does not run a javascript event url rendered in the month view', function (done) {
+            mount('month');
+            addEvent(allDayEvent('Month meeting', scriptUrl('month')));
+            expect(renderedLink('Month meeting').hasAttribute('href')).toBe(false);
+            expectClickDoesNotRun('Month meeting', 'month', done);
+        });
+
+        it('does not run a javascript event url rendered in the agenda view', function (done) {
+            mount('agendaWeek');
+            addEvent({title: 'Agenda meeting', start: new Date(y, m, d, 10, 0), allDay: false, url: scriptUrl('agenda')});
+            expect(renderedLink('Agenda meeting').hasAttribute('href')).toBe(false);
+            expectClickDoesNotRun('Agenda meeting', 'agenda', done);
+        });
+
+        it('does not run a javascript event url that was part of the initial event source', function (done) {
+            mount('month', [allDayEvent('Source meeting', scriptUrl('source'))]);
+            expectClickDoesNotRun('Source meeting', 'source', done);
+        });
+
+        it('does not run an event url whose scheme uses mixed case or embedded whitespace', function (done) {
+            mount('month');
+            addEvent(allDayEvent('Mixed meeting', 'JavaScript:window.__eventUrlCalls.push("mixed")'));
+            addEvent(allDayEvent('Spaced meeting', ' \tjava\tscript:window.__eventUrlCalls.push("spaced")'));
+            expect(renderedLink('Spaced meeting').hasAttribute('href')).toBe(false);
+            renderedLink('Spaced meeting').click();
+            expectClickDoesNotRun('Mixed meeting', 'mixed', function () {
+                expect(window.__eventUrlCalls).not.toContain('spaced');
+                done();
+            });
+        });
+
+        it('does not render a link for non-http schemes', function () {
+            mount('month');
+            addEvent(allDayEvent('Data meeting', 'data:text/html,<script>alert(1)</script>'));
+            expect(renderedLink('Data meeting').hasAttribute('href')).toBe(false);
+        });
+
+        it('does not run a javascript url set on an event that is already rendered', function (done) {
+            mount('month');
+            addEvent(allDayEvent('Updated meeting', 'http://www.angularjs.org/'));
+            scope.events[0].url = scriptUrl('updated');
+            scope.$apply();
+            expect(renderedLink('Updated meeting').hasAttribute('href')).toBe(false);
+            expectClickDoesNotRun('Updated meeting', 'updated', done);
+        });
+
+        it('keeps http, https and relative event urls as links', function () {
+            mount('month');
+            addEvent(allDayEvent('Http meeting', 'http://www.angularjs.org/'));
+            addEvent(allDayEvent('Https meeting', 'https://www.angularjs.org/docs?a=1&b=2'));
+            addEvent(allDayEvent('Relative meeting', '/meetings/1'));
+            expect(renderedLink('Http meeting').getAttribute('href')).toBe('http://www.angularjs.org/');
+            expect(renderedLink('Https meeting').getAttribute('href')).toBe('https://www.angularjs.org/docs?a=1&b=2');
+            expect(renderedLink('Relative meeting').getAttribute('href')).toBe(window.location.origin + '/meetings/1');
+        });
+    });
+
 });
