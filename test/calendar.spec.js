@@ -415,4 +415,299 @@ describe('uiCalendar', function () {
         }));
     });
 
+    describe('untrusted event class and color text', function () {
+
+        var fixedDate = new Date(2016, 5, 15, 10, 0, 0);
+        var hits;
+        var mounted;
+
+        function attributeMarkup(marker) {
+            return '"><img alt="' + marker + '" src="/missing-' + marker +
+                '.png" onerror="window.__uiCalendarMarkupRan(this.getAttribute(\'alt\'))">';
+        }
+
+        function fired(markers) {
+            return markers.filter(function (marker) {
+                return hits.indexOf(marker) !== -1;
+            });
+        }
+
+        function mount(sources, calendarOptions) {
+            scope.eventSources = sources;
+            scope.uiConfig = {
+                calendar: angular.extend({
+                    height: 500,
+                    defaultDate: fixedDate
+                }, calendarOptions || {})
+            };
+            var el = $compile(
+                '<div style="width:960px;height:640px" ui-calendar="uiConfig.calendar" ng-model="eventSources"></div>'
+            )(scope);
+            angular.element(document.body).append(el);
+            scope.$apply();
+            mounted.push(el);
+            return el;
+        }
+
+        function settle(el, token, done) {
+            var started = new Date().getTime();
+            var seenAt = null;
+
+            (function poll() {
+                var elapsed = new Date().getTime() - started;
+                if (!seenAt && el.text().indexOf(token) !== -1) {
+                    seenAt = new Date().getTime();
+                }
+                if ((seenAt && new Date().getTime() - seenAt > 500) || elapsed > 4000) {
+                    done();
+                } else {
+                    setTimeout(poll, 25);
+                }
+            }());
+        }
+
+        beforeEach(function () {
+            hits = [];
+            mounted = [];
+            window.__uiCalendarMarkupRan = function (marker) {
+                hits.push(marker);
+            };
+        });
+
+        afterEach(function () {
+            window.__uiCalendarMarkupRan = angular.noop;
+            mounted.forEach(function (el) {
+                try {
+                    el.fullCalendar('destroy');
+                } catch (err) {}
+                el.remove();
+            });
+        });
+
+        it('does not run markup from event class names or colors in the month grid', function (done) {
+            var markers = [
+                'month-class',
+                'month-class-list',
+                'month-background',
+                'month-border',
+                'month-text',
+                'month-color',
+                'month-title',
+                'month-url'
+            ];
+            var el = mount([
+                [
+                    {title: 'Planning session', start: fixedDate, allDay: true},
+                    {title: 'class', start: fixedDate, allDay: true, className: attributeMarkup('month-class')},
+                    {title: 'class list', start: fixedDate, allDay: true, className: [attributeMarkup('month-class-list')]},
+                    {title: 'background', start: fixedDate, allDay: true, backgroundColor: attributeMarkup('month-background')},
+                    {title: 'border', start: fixedDate, allDay: true, borderColor: attributeMarkup('month-border')},
+                    {title: 'text', start: fixedDate, allDay: true, textColor: attributeMarkup('month-text')},
+                    {title: 'color', start: fixedDate, allDay: true, color: attributeMarkup('month-color')},
+                    {title: attributeMarkup('month-title'), url: attributeMarkup('month-url'), start: fixedDate, allDay: true}
+                ]
+            ], {defaultView: 'month'});
+
+            settle(el, 'Planning session', function () {
+                expect(el.text()).toContain('Planning session');
+                expect(fired(markers)).toEqual([]);
+                done();
+            });
+        });
+
+        it('does not run markup from event class names or colors in the agenda grid', function (done) {
+            var markers = ['agenda-class', 'agenda-class-list', 'agenda-background', 'agenda-border', 'agenda-text', 'agenda-color'];
+            var el = mount([
+                [
+                    {title: 'Agenda planning', start: fixedDate, allDay: false},
+                    {title: 'class', start: fixedDate, allDay: false, className: attributeMarkup('agenda-class')},
+                    {title: 'class list', start: new Date(2016, 5, 15, 11, 0), allDay: false, className: [attributeMarkup('agenda-class-list')]},
+                    {title: 'background', start: new Date(2016, 5, 15, 12, 0), allDay: false, backgroundColor: attributeMarkup('agenda-background')},
+                    {title: 'border', start: new Date(2016, 5, 15, 13, 0), allDay: false, borderColor: attributeMarkup('agenda-border')},
+                    {title: 'text', start: new Date(2016, 5, 15, 14, 0), allDay: false, textColor: attributeMarkup('agenda-text')},
+                    {title: 'color', start: new Date(2016, 5, 15, 15, 0), allDay: false, color: attributeMarkup('agenda-color')}
+                ]
+            ], {defaultView: 'agendaWeek'});
+
+            settle(el, 'Agenda planning', function () {
+                expect(el.text()).toContain('Agenda planning');
+                expect(fired(markers)).toEqual([]);
+                done();
+            });
+        });
+
+        it('does not run markup from class names or colors on an event source', function (done) {
+            var markers = [
+                'source-class',
+                'source-class-list',
+                'source-background',
+                'source-border',
+                'source-text',
+                'source-color'
+            ];
+            var el = mount([
+                {
+                    events: [{title: 'Source planning', start: fixedDate, allDay: true}]
+                },
+                {
+                    className: attributeMarkup('source-class'),
+                    events: [{title: 'source class', start: fixedDate, allDay: true}]
+                },
+                {
+                    className: [attributeMarkup('source-class-list')],
+                    events: [{title: 'source class list', start: fixedDate, allDay: true}]
+                },
+                {
+                    backgroundColor: attributeMarkup('source-background'),
+                    events: [{title: 'source background', start: fixedDate, allDay: true}]
+                },
+                {
+                    borderColor: attributeMarkup('source-border'),
+                    events: [{title: 'source border', start: fixedDate, allDay: true}]
+                },
+                {
+                    textColor: attributeMarkup('source-text'),
+                    events: [{title: 'source text', start: fixedDate, allDay: true}]
+                },
+                {
+                    color: attributeMarkup('source-color'),
+                    events: [{title: 'source color', start: fixedDate, allDay: true}]
+                }
+            ], {defaultView: 'month'});
+
+            settle(el, 'Source planning', function () {
+                expect(el.text()).toContain('Source planning');
+                expect(fired(markers)).toEqual([]);
+                done();
+            });
+        });
+
+        it('does not run markup when an event is added to the model', function (done) {
+            var markers = ['added-class', 'added-color', 'added-background'];
+            var events = [{title: 'Added planning', start: fixedDate, allDay: true}];
+            var el = mount([events], {defaultView: 'month'});
+
+            events.push({
+                title: 'added class',
+                start: fixedDate,
+                allDay: true,
+                className: attributeMarkup('added-class')
+            });
+            events.push({
+                title: 'added color',
+                start: fixedDate,
+                allDay: true,
+                color: attributeMarkup('added-color'),
+                backgroundColor: attributeMarkup('added-background')
+            });
+            scope.$apply();
+
+            settle(el, 'added class', function () {
+                expect(el.text()).toContain('Added planning');
+                expect(el.text()).toContain('added class');
+                expect(fired(markers)).toEqual([]);
+                done();
+            });
+        });
+
+        it('does not run markup when an event source is added to the model', function (done) {
+            var markers = ['added-source-class', 'added-source-background', 'added-source-color'];
+            var el = mount([[{title: 'Added planning', start: fixedDate, allDay: true}]], {defaultView: 'month'});
+
+            scope.eventSources.push({
+                className: attributeMarkup('added-source-class'),
+                events: [{title: 'added source class', start: fixedDate, allDay: true}]
+            });
+            scope.eventSources.push({
+                backgroundColor: attributeMarkup('added-source-background'),
+                events: [{title: 'added source background', start: fixedDate, allDay: true}]
+            });
+            scope.eventSources.push({
+                color: attributeMarkup('added-source-color'),
+                events: [{title: 'added source color', start: fixedDate, allDay: true}]
+            });
+            scope.$apply();
+
+            settle(el, 'added source color', function () {
+                expect(el.text()).toContain('Added planning');
+                expect(el.text()).toContain('added source color');
+                expect(fired(markers)).toEqual([]);
+                done();
+            });
+        });
+
+        it('does not run markup from class names or colors in a JSON event feed', function (done) {
+            var markers = [
+                'feed-class',
+                'feed-class-list',
+                'feed-background',
+                'feed-border',
+                'feed-text',
+                'feed-color',
+                'feed-title',
+                'feed-url',
+                'feed-source-class',
+                'feed-source-color'
+            ];
+            var el = mount([
+                {url: '/base/test/fixtures/styled-events.json'},
+                {
+                    url: '/base/test/fixtures/plain-event.json',
+                    className: attributeMarkup('feed-source-class'),
+                    color: attributeMarkup('feed-source-color')
+                }
+            ], {defaultView: 'month'});
+
+            settle(el, 'Feed planning', function () {
+                expect(el.text()).toContain('Feed planning');
+                expect(el.text()).toContain('Plain feed');
+                expect(fired(markers)).toEqual([]);
+                done();
+            });
+        });
+
+        it('keeps plain class names and colors on rendered events', function (done) {
+            var el = mount([
+                [
+                    {title: 'Styled month', start: fixedDate, allDay: true, className: 'vip team-a',
+                        backgroundColor: 'rgba(1, 2, 3, 0.5)', borderColor: '#336699', textColor: 'white'},
+                    {title: 'Styled agenda', start: fixedDate, allDay: false, className: ['vip', 'team-b'],
+                        color: 'hsl(120, 50%, 50%)'}
+                ]
+            ], {defaultView: 'agendaWeek'});
+
+            settle(el, 'Styled agenda', function () {
+                var allDay = el.find('.fc-event.team-a');
+                var timed = el.find('.fc-event.team-b');
+                expect(allDay.length).toBe(1);
+                expect(allDay[0].style.backgroundColor).toBe('rgba(1, 2, 3, 0.5)');
+                expect(allDay[0].style.borderColor).toBe('rgb(51, 102, 153)');
+                expect(allDay[0].style.color).toBe('white');
+                expect(timed.length).toBe(1);
+                expect(timed.hasClass('vip')).toBe(true);
+                expect(timed[0].style.backgroundColor).toBe('rgb(64, 191, 64)');
+                done();
+            });
+        });
+
+        it('drops color values that carry extra style declarations', function (done) {
+            var el = mount([
+                [
+                    {title: 'Color planning', start: fixedDate, allDay: true, className: 'declared',
+                        backgroundColor: 'red;background-image:url(/missing-declared.png)',
+                        textColor: 'blue" data-extra="1'}
+                ]
+            ], {defaultView: 'month'});
+
+            settle(el, 'Color planning', function () {
+                var event = el.find('.fc-event.declared');
+                expect(event.length).toBe(1);
+                expect(event.attr('style') || '').not.toContain('background-image');
+                expect(event.attr('style') || '').not.toContain('red');
+                expect(event.attr('data-extra')).toBeUndefined();
+                done();
+            });
+        });
+    });
+
 });

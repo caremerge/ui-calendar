@@ -2329,6 +2329,15 @@
     }
 
 
+    // Returns the value only if it looks like a single CSS color (hex, name, or a functional notation such as rgba()).
+    // Anything that could end the declaration or start another one is rejected.
+    function sanitizeCssColor(color) {
+        if (typeof color === 'string' && /^[#a-zA-Z0-9(),.%\/\s-]+$/.test(color)) {
+            return color;
+        }
+    }
+
+
     function stripHtmlEntities(text) {
         return text.replace(/&.*?;/g, '');
     }
@@ -4739,6 +4748,9 @@
                 source.textColor ||
                 view.opt('eventTextColor');
             var statements = [];
+            backgroundColor = sanitizeCssColor(backgroundColor);
+            borderColor = sanitizeCssColor(borderColor);
+            textColor = sanitizeCssColor(textColor);
             if (backgroundColor) {
                 statements.push('background-color:' + backgroundColor);
             }
@@ -5172,13 +5184,13 @@
                 (htmlEscape(event.title || '') || '&nbsp;') + // we always want one line of height
                 '</span>';
 
-            return '<a class="' + classes.join(' ') + '"' +
+            return '<a class="' + htmlEscape(classes.join(' ')) + '"' +
                 (event.url ?
                 ' href="' + htmlEscape(event.url) + '"' :
                     ''
                 ) +
                 (skinCss ?
-                ' style="' + skinCss + '"' :
+                ' style="' + htmlEscape(skinCss) + '"' :
                     ''
                 ) +
                 '>' +
@@ -6321,13 +6333,13 @@
                 startTimeText = view.getEventTimeText(event.start, null);
             }
 
-            return '<a class="' + classes.join(' ') + '"' +
+            return '<a class="' + htmlEscape(classes.join(' ')) + '"' +
                 (event.url ?
                 ' href="' + htmlEscape(event.url) + '"' :
                     ''
                 ) +
                 (skinCss ?
-                ' style="' + skinCss + '"' :
+                ' style="' + htmlEscape(skinCss) + '"' :
                     ''
                 ) +
                 '>' +
