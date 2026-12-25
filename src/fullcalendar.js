@@ -1603,6 +1603,7 @@
                 event.end = t.moment(event.end);
             }
 
+            sanitizeEventUrl(event);
             mutateEvent(event);
             propagateMiscProperties(event);
             reportEvents(cache); // reports event modifications (so we can redraw)
@@ -1790,6 +1791,7 @@
             // Copy all properties over to the resulting object.
             // The special-case properties will be copied over afterwards.
             $.extend(out, data);
+            sanitizeEventUrl(out);
 
             if (source) {
                 out.source = source;
@@ -2318,6 +2320,32 @@
         }
     }
 
+
+    var safeEventUrlProtocols = {
+        'http:' : true,
+        'https:' : true
+    };
+
+    // Returns the absolute href for an event url, or null when it does not resolve to http(s).
+    // The scheme is read from the browser's own URL parser so it matches what a click would navigate to.
+    function getSafeEventHref (url) {
+        var anchor;
+
+        if (url === null || url === undefined || url === '') {
+            return null;
+        }
+
+        anchor = document.createElement('a');
+        anchor.href = url + '';
+
+        return safeEventUrlProtocols[anchor.protocol] === true ? anchor.href : null;
+    }
+
+    function sanitizeEventUrl (event) {
+        if (event.url !== undefined && !getSafeEventHref(event.url)) {
+            delete event.url;
+        }
+    }
 
     function htmlEscape(s) {
         return (s + '').replace(/&/g, '&amp;')
@@ -4389,6 +4417,10 @@
             // Then, compute the 'el' for each segment. An el might be null if the eventRender callback returned false.
             $(html).each(function(i, node) {
                 var seg = segs[i];
+                var href = getSafeEventHref(seg.event.url);
+                if (href) {
+                    node.setAttribute('href', href);
+                }
                 var el = view.resolveEventEl(seg.event, $(node));
                 el.html(seg.event.el);
                 if (el) {
@@ -5173,10 +5205,6 @@
                 '</span>';
 
             return '<a class="' + classes.join(' ') + '"' +
-                (event.url ?
-                ' href="' + htmlEscape(event.url) + '"' :
-                    ''
-                ) +
                 (skinCss ?
                 ' style="' + skinCss + '"' :
                     ''
@@ -6322,10 +6350,6 @@
             }
 
             return '<a class="' + classes.join(' ') + '"' +
-                (event.url ?
-                ' href="' + htmlEscape(event.url) + '"' :
-                    ''
-                ) +
                 (skinCss ?
                 ' style="' + skinCss + '"' :
                     ''
