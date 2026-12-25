@@ -415,4 +415,173 @@ describe('uiCalendar', function () {
         }));
     });
 
+    describe('event el content', function () {
+        var root;
+        var markup = '<img class="injected-event-markup" src="/missing-event-markup.png" onerror="window.__eventMarkupRan=true">';
+
+        beforeEach(function () {
+            window.__eventMarkupRan = false;
+            scope.uiConfig = {
+                calendar: {
+                    height: 500,
+                    defaultView: 'month',
+                    defaultDate: '2016-06-15',
+                    weekends: true
+                }
+            };
+        });
+
+        afterEach(function () {
+            if (root) {
+                try {
+                    root.fullCalendar('destroy');
+                } catch (ignore) {}
+                root.remove();
+                root = null;
+            }
+            var leftovers = document.getElementsByClassName('injected-event-markup');
+            while (leftovers.length) {
+                leftovers[0].parentNode.removeChild(leftovers[0]);
+            }
+            window.__eventMarkupRan = false;
+        });
+
+        function showCalendar() {
+            root = $compile('<div ui-calendar="uiConfig.calendar" ng-model="eventSources"></div>')(scope);
+            root.css({ width: '900px' });
+            angular.element(document.body).append(root);
+            scope.$apply();
+        }
+
+        function whenEventsRendered(check, done) {
+            var attempts = 0;
+
+            function finish() {
+                try {
+                    expect(root.find('.fc-event').length).toBeGreaterThan(0);
+                    check();
+                    done();
+                } catch (err) {
+                    done(err);
+                }
+            }
+
+            function poll() {
+                if (root.find('.fc-event').length || attempts >= 100) {
+                    window.setTimeout(finish, 150);
+                    return;
+                }
+                attempts += 1;
+                window.setTimeout(poll, 30);
+            }
+
+            poll();
+        }
+
+        function expectRenderedEventWithoutMarkup(done) {
+            whenEventsRendered(function () {
+                expect(root.find('img.injected-event-markup').length).toBe(0);
+                expect(window.__eventMarkupRan).not.toBe(true);
+            }, done);
+        }
+
+        it('does not run markup from an el string already in the event list', function (done) {
+            scope.events = [{
+                title: 'Planning',
+                start: '2016-06-15',
+                el: markup
+            }];
+            scope.eventSources = [scope.events];
+            showCalendar();
+            expectRenderedEventWithoutMarkup(done);
+        }, 10000);
+
+        it('does not run markup from an el string added through the directive', function (done) {
+            scope.events = [];
+            scope.eventSources = [scope.events];
+            showCalendar();
+            scope.events.push({
+                title: 'Added meeting',
+                start: '2016-06-15',
+                el: markup
+            });
+            scope.$apply();
+            expectRenderedEventWithoutMarkup(done);
+        }, 10000);
+
+        it('does not run markup from an el string in a JSON event feed', function (done) {
+            scope.eventSources = [{
+                url: '/base/test/fixtures/event-feed.json'
+            }];
+            showCalendar();
+            expectRenderedEventWithoutMarkup(done);
+        }, 10000);
+
+        it('does not run markup from an el string set on an existing event', function (done) {
+            scope.events = [{
+                title: 'Planning',
+                start: '2016-06-15'
+            }];
+            scope.eventSources = [scope.events];
+            showCalendar();
+            scope.events[0].title = 'Planning (moved)';
+            scope.events[0].el = markup;
+            scope.$apply();
+            expectRenderedEventWithoutMarkup(done);
+        }, 10000);
+
+        it('does not run markup from an el string in the agenda view', function (done) {
+            scope.uiConfig.calendar.defaultView = 'agendaWeek';
+            scope.events = [{
+                title: 'Standup',
+                start: '2016-06-15T10:00:00',
+                end: '2016-06-15T11:00:00',
+                allDay: false,
+                el: markup
+            }];
+            scope.eventSources = [scope.events];
+            showCalendar();
+            expectRenderedEventWithoutMarkup(done);
+        }, 10000);
+
+        it('does not run markup wrapped in an array or String object', function (done) {
+            scope.events = [
+                { title: 'Array', start: '2016-06-14', el: [markup] },
+                { title: 'String object', start: '2016-06-15', el: new String(markup) } // jshint ignore:line
+            ];
+            scope.eventSources = [scope.events];
+            showCalendar();
+            expectRenderedEventWithoutMarkup(done);
+        }, 10000);
+
+        it('ignores an el object that only resembles a DOM node', function (done) {
+            scope.events = [{
+                title: 'Planning',
+                start: '2016-06-15',
+                el: { nodeType: 1, nodeName: 'IMG', outerHTML: markup }
+            }];
+            scope.eventSources = [scope.events];
+            showCalendar();
+            expectRenderedEventWithoutMarkup(done);
+        }, 10000);
+
+        it('renders a DOM node supplied as el', function (done) {
+            var content = document.createElement('span');
+            content.className = 'custom-event-content';
+            content.textContent = 'Custom content';
+            scope.events = [{
+                title: 'Planning',
+                start: '2016-06-15',
+                el: content
+            }];
+            scope.eventSources = [scope.events];
+            showCalendar();
+            whenEventsRendered(function () {
+                var rendered = root.find('.fc-event .custom-event-content');
+                expect(rendered.length).toBe(1);
+                expect(rendered.text()).toBe('Custom content');
+            }, done);
+        }, 10000);
+    });
+
 });

@@ -4390,8 +4390,12 @@
             $(html).each(function(i, node) {
                 var seg = segs[i];
                 var el = view.resolveEventEl(seg.event, $(node));
-                el.html(seg.event.el);
+                var customContent = seg.event.el;
                 if (el) {
+                    // only host-built DOM nodes are accepted; strings from event data must never be parsed as HTML
+                    if (customContent instanceof window.Node) {
+                        el.empty().append(customContent.cloneNode(true));
+                    }
                     el.data('fc-seg', seg); // used by handlers
                     seg.el = el;
                     renderedSegs.push(seg);
