@@ -1,0 +1,52 @@
+[
+  {
+    "title": "Feed planning",
+    "start": "2016-06-15",
+    "allDay": true,
+    "color": "#336699"
+  },
+  {
+    "title": "class",
+    "start": "2016-06-15",
+    "allDay": true,
+    "className": "\"><img alt=\"feed-class\" src=\"/missing-feed-class.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">"
+  },
+  {
+    "title": "class list",
+    "start": "2016-06-15",
+    "allDay": true,
+    "className": [
+      "\"><img alt=\"feed-class-list\" src=\"/missing-feed-class-list.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">"
+    ]
+  },
+  {
+    "title": "background",
+    "start": "2016-06-15",
+    "allDay": true,
+    "backgroundColor": "\"><img alt=\"feed-background\" src=\"/missing-feed-background.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">"
+  },
+  {
+    "title": "border",
+    "start": "2016-06-15",
+    "allDay": true,
+    "borderColor": "\"><img alt=\"feed-border\" src=\"/missing-feed-border.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">"
+  },
+  {
+    "title": "text",
+    "start": "2016-06-15",
+    "allDay": true,
+    "textColor": "\"><img alt=\"feed-text\" src=\"/missing-feed-text.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">"
+  },
+  {
+    "title": "color",
+    "start": "2016-06-15",
+    "allDay": true,
+    "color": "\"><img alt=\"feed-color\" src=\"/missing-feed-color.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">"
+  },
+  {
+    "title": "\"><img alt=\"feed-title\" src=\"/missing-feed-title.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">",
+    "url": "\"><img alt=\"feed-url\" src=\"/missing-feed-url.png\" onerror=\"window.__uiCalendarXss(this.getAttribute('alt'))\">",
+    "start": "2016-06-15",
+    "allDay": true
+  }
+]
