@@ -421,9 +421,9 @@ describe('uiCalendar', function () {
         var hits;
         var mounted;
 
-        function styleBreakout(marker) {
+        function attributeMarkup(marker) {
             return '"><img alt="' + marker + '" src="/missing-' + marker +
-                '.png" onerror="window.__uiCalendarXss(this.getAttribute(\'alt\'))">';
+                '.png" onerror="window.__uiCalendarMarkupRan(this.getAttribute(\'alt\'))">';
         }
 
         function fired(markers) {
@@ -469,13 +469,13 @@ describe('uiCalendar', function () {
         beforeEach(function () {
             hits = [];
             mounted = [];
-            window.__uiCalendarXss = function (marker) {
+            window.__uiCalendarMarkupRan = function (marker) {
                 hits.push(marker);
             };
         });
 
         afterEach(function () {
-            window.__uiCalendarXss = angular.noop;
+            window.__uiCalendarMarkupRan = angular.noop;
             mounted.forEach(function (el) {
                 try {
                     el.fullCalendar('destroy');
@@ -498,13 +498,13 @@ describe('uiCalendar', function () {
             var el = mount([
                 [
                     {title: 'Planning session', start: fixedDate, allDay: true},
-                    {title: 'class', start: fixedDate, allDay: true, className: styleBreakout('month-class')},
-                    {title: 'class list', start: fixedDate, allDay: true, className: [styleBreakout('month-class-list')]},
-                    {title: 'background', start: fixedDate, allDay: true, backgroundColor: styleBreakout('month-background')},
-                    {title: 'border', start: fixedDate, allDay: true, borderColor: styleBreakout('month-border')},
-                    {title: 'text', start: fixedDate, allDay: true, textColor: styleBreakout('month-text')},
-                    {title: 'color', start: fixedDate, allDay: true, color: styleBreakout('month-color')},
-                    {title: styleBreakout('month-title'), url: styleBreakout('month-url'), start: fixedDate, allDay: true}
+                    {title: 'class', start: fixedDate, allDay: true, className: attributeMarkup('month-class')},
+                    {title: 'class list', start: fixedDate, allDay: true, className: [attributeMarkup('month-class-list')]},
+                    {title: 'background', start: fixedDate, allDay: true, backgroundColor: attributeMarkup('month-background')},
+                    {title: 'border', start: fixedDate, allDay: true, borderColor: attributeMarkup('month-border')},
+                    {title: 'text', start: fixedDate, allDay: true, textColor: attributeMarkup('month-text')},
+                    {title: 'color', start: fixedDate, allDay: true, color: attributeMarkup('month-color')},
+                    {title: attributeMarkup('month-title'), url: attributeMarkup('month-url'), start: fixedDate, allDay: true}
                 ]
             ], {defaultView: 'month'});
 
@@ -520,12 +520,12 @@ describe('uiCalendar', function () {
             var el = mount([
                 [
                     {title: 'Agenda planning', start: fixedDate, allDay: false},
-                    {title: 'class', start: fixedDate, allDay: false, className: styleBreakout('agenda-class')},
-                    {title: 'class list', start: new Date(2016, 5, 15, 11, 0), allDay: false, className: [styleBreakout('agenda-class-list')]},
-                    {title: 'background', start: new Date(2016, 5, 15, 12, 0), allDay: false, backgroundColor: styleBreakout('agenda-background')},
-                    {title: 'border', start: new Date(2016, 5, 15, 13, 0), allDay: false, borderColor: styleBreakout('agenda-border')},
-                    {title: 'text', start: new Date(2016, 5, 15, 14, 0), allDay: false, textColor: styleBreakout('agenda-text')},
-                    {title: 'color', start: new Date(2016, 5, 15, 15, 0), allDay: false, color: styleBreakout('agenda-color')}
+                    {title: 'class', start: fixedDate, allDay: false, className: attributeMarkup('agenda-class')},
+                    {title: 'class list', start: new Date(2016, 5, 15, 11, 0), allDay: false, className: [attributeMarkup('agenda-class-list')]},
+                    {title: 'background', start: new Date(2016, 5, 15, 12, 0), allDay: false, backgroundColor: attributeMarkup('agenda-background')},
+                    {title: 'border', start: new Date(2016, 5, 15, 13, 0), allDay: false, borderColor: attributeMarkup('agenda-border')},
+                    {title: 'text', start: new Date(2016, 5, 15, 14, 0), allDay: false, textColor: attributeMarkup('agenda-text')},
+                    {title: 'color', start: new Date(2016, 5, 15, 15, 0), allDay: false, color: attributeMarkup('agenda-color')}
                 ]
             ], {defaultView: 'agendaWeek'});
 
@@ -550,27 +550,27 @@ describe('uiCalendar', function () {
                     events: [{title: 'Source planning', start: fixedDate, allDay: true}]
                 },
                 {
-                    className: styleBreakout('source-class'),
+                    className: attributeMarkup('source-class'),
                     events: [{title: 'source class', start: fixedDate, allDay: true}]
                 },
                 {
-                    className: [styleBreakout('source-class-list')],
+                    className: [attributeMarkup('source-class-list')],
                     events: [{title: 'source class list', start: fixedDate, allDay: true}]
                 },
                 {
-                    backgroundColor: styleBreakout('source-background'),
+                    backgroundColor: attributeMarkup('source-background'),
                     events: [{title: 'source background', start: fixedDate, allDay: true}]
                 },
                 {
-                    borderColor: styleBreakout('source-border'),
+                    borderColor: attributeMarkup('source-border'),
                     events: [{title: 'source border', start: fixedDate, allDay: true}]
                 },
                 {
-                    textColor: styleBreakout('source-text'),
+                    textColor: attributeMarkup('source-text'),
                     events: [{title: 'source text', start: fixedDate, allDay: true}]
                 },
                 {
-                    color: styleBreakout('source-color'),
+                    color: attributeMarkup('source-color'),
                     events: [{title: 'source color', start: fixedDate, allDay: true}]
                 }
             ], {defaultView: 'month'});
@@ -591,14 +591,14 @@ describe('uiCalendar', function () {
                 title: 'added class',
                 start: fixedDate,
                 allDay: true,
-                className: styleBreakout('added-class')
+                className: attributeMarkup('added-class')
             });
             events.push({
                 title: 'added color',
                 start: fixedDate,
                 allDay: true,
-                color: styleBreakout('added-color'),
-                backgroundColor: styleBreakout('added-background')
+                color: attributeMarkup('added-color'),
+                backgroundColor: attributeMarkup('added-background')
             });
             scope.$apply();
 
@@ -615,15 +615,15 @@ describe('uiCalendar', function () {
             var el = mount([[{title: 'Added planning', start: fixedDate, allDay: true}]], {defaultView: 'month'});
 
             scope.eventSources.push({
-                className: styleBreakout('added-source-class'),
+                className: attributeMarkup('added-source-class'),
                 events: [{title: 'added source class', start: fixedDate, allDay: true}]
             });
             scope.eventSources.push({
-                backgroundColor: styleBreakout('added-source-background'),
+                backgroundColor: attributeMarkup('added-source-background'),
                 events: [{title: 'added source background', start: fixedDate, allDay: true}]
             });
             scope.eventSources.push({
-                color: styleBreakout('added-source-color'),
+                color: attributeMarkup('added-source-color'),
                 events: [{title: 'added source color', start: fixedDate, allDay: true}]
             });
             scope.$apply();
@@ -653,8 +653,8 @@ describe('uiCalendar', function () {
                 {url: '/base/test/fixtures/styled-events.json'},
                 {
                     url: '/base/test/fixtures/plain-event.json',
-                    className: styleBreakout('feed-source-class'),
-                    color: styleBreakout('feed-source-color')
+                    className: attributeMarkup('feed-source-class'),
+                    color: attributeMarkup('feed-source-color')
                 }
             ], {defaultView: 'month'});
 
@@ -662,6 +662,49 @@ describe('uiCalendar', function () {
                 expect(el.text()).toContain('Feed planning');
                 expect(el.text()).toContain('Plain feed');
                 expect(fired(markers)).toEqual([]);
+                done();
+            });
+        });
+
+        it('keeps plain class names and colors on rendered events', function (done) {
+            var el = mount([
+                [
+                    {title: 'Styled month', start: fixedDate, allDay: true, className: 'vip team-a',
+                        backgroundColor: 'rgba(1, 2, 3, 0.5)', borderColor: '#336699', textColor: 'white'},
+                    {title: 'Styled agenda', start: fixedDate, allDay: false, className: ['vip', 'team-b'],
+                        color: 'hsl(120, 50%, 50%)'}
+                ]
+            ], {defaultView: 'agendaWeek'});
+
+            settle(el, 'Styled agenda', function () {
+                var allDay = el.find('.fc-event.team-a');
+                var timed = el.find('.fc-event.team-b');
+                expect(allDay.length).toBe(1);
+                expect(allDay[0].style.backgroundColor).toBe('rgba(1, 2, 3, 0.5)');
+                expect(allDay[0].style.borderColor).toBe('rgb(51, 102, 153)');
+                expect(allDay[0].style.color).toBe('white');
+                expect(timed.length).toBe(1);
+                expect(timed.hasClass('vip')).toBe(true);
+                expect(timed[0].style.backgroundColor).toBe('rgb(64, 191, 64)');
+                done();
+            });
+        });
+
+        it('drops color values that carry extra style declarations', function (done) {
+            var el = mount([
+                [
+                    {title: 'Color planning', start: fixedDate, allDay: true, className: 'declared',
+                        backgroundColor: 'red;background-image:url(/missing-declared.png)',
+                        textColor: 'blue" data-extra="1'}
+                ]
+            ], {defaultView: 'month'});
+
+            settle(el, 'Color planning', function () {
+                var event = el.find('.fc-event.declared');
+                expect(event.length).toBe(1);
+                expect(event.attr('style') || '').not.toContain('background-image');
+                expect(event.attr('style') || '').not.toContain('red');
+                expect(event.attr('data-extra')).toBeUndefined();
                 done();
             });
         });
