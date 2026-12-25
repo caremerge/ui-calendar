@@ -3,23 +3,32 @@ module.exports = function (config) {
   config.set({
     basePath : '..',
     files : [
-        'bower_components/jquery/dist/jquery.js',
-        'bower_components/angular/angular.js',
-        'bower_components/angular-mocks/angular-mocks.js',
-        'bower_components/moment/moment.js',
-        'bower_components/fullcalendar/dist/fullcalendar.js',
+        'node_modules/jquery/dist/jquery.js',
+        'node_modules/moment/moment.js',
+        'node_modules/angular/angular.js',
+        'node_modules/angular-mocks/angular-mocks.js',
+        'src/fullcalendar.js',
+        'test/module-shim.js',
         'src/calendar.js',
-        'test/*.spec.js'
+        'test/*.spec.js',
+        { pattern : 'test/fixtures/**/*.json', included : false, served : true }
     ],
 
     singleRun : true,
 
-    browsers : ['Chrome'],
+    browsers : ['ChromeHeadlessNoSandbox'],
+
+    customLaunchers : {
+        ChromeHeadlessNoSandbox : {
+            base : 'Chrome',
+            flags : ['--headless', '--disable-gpu', '--no-sandbox']
+        }
+    },
 
     frameworks : ["jasmine"],
 
     preprocessors : {
-        '**/src/*.js': 'coverage'
+        'src/calendar.js': 'coverage'
     },
 
     // test results reporter to use
